@@ -6,13 +6,13 @@ public class Recursivo1 {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        System.out.print("¿Cuántos Xi iniciales desea? ");
+        System.out.print("cuantos Xi iniciales ");
         int cantidadXi = sc.nextInt();
 
         System.out.print("Valor de g (1 a 30): ");
         int g = sc.nextInt();
 
-        System.out.print("¿Cuántos Ri desea generar? ");
+        System.out.print("cuantos Ri desea generar? ");
         int cantidadRi = sc.nextInt();
 
         System.out.print("Porcentaje de error (ejemplo: 5 para 5%): ");
