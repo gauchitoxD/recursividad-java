@@ -1,0 +1,86 @@
+package com.gael.recursivo1;
+
+import java.util.Scanner;
+
+public class Recursivo1 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("¿Cuántos Xi iniciales desea? ");
+        int cantidadXi = sc.nextInt();
+
+        System.out.print("Valor de g (1 a 30): ");
+        int g = sc.nextInt();
+
+        System.out.print("¿Cuántos Ri desea generar? ");
+        int cantidadRi = sc.nextInt();
+
+        System.out.print("Porcentaje de error (ejemplo: 5 para 5%): ");
+        double error = sc.nextDouble();
+
+        if (cantidadXi < 1 || cantidadRi < 1 || g < 1 || g > 30
+                || !(error > 0 && error < 100)) {
+            System.out.println("Use cantidades positivas, g de 1 a 30 y error entre 0 y 100.");
+            return;
+        }
+
+        int m = (int) Math.pow(2, g);
+        int[] valoresXi = new int[cantidadXi];
+        double[] resultados = new double[cantidadRi];
+
+        semillas(valoresXi, 0, sc);
+        generar(resultados, 0, valoresXi, m);
+
+        double media = sumaRi(resultados, 0) / cantidadRi;
+        double margen = calcularZ(error) / Math.sqrt(12.0 * cantidadRi);
+        double inferior = 0.5 - margen;
+        double superior = 0.5 + margen;
+
+        System.out.printf("Media: %.6f%n", media);
+        System.out.printf("Límites: [%.6f, %.6f]%n", inferior, superior);
+
+        if (media >= inferior && media <= superior) {
+            System.out.println("No se rechaza H0.");
+        } else {
+            System.out.println("Se rechaza H0.");
+        }
+    }
+
+    public static void semillas(int[] valoresXi, int posicion, Scanner sc) {
+        if (posicion == valoresXi.length) return;
+
+        System.out.print("Valor de X" + (posicion + 1) + ": ");
+        valoresXi[posicion] = sc.nextInt();
+        semillas(valoresXi, posicion + 1, sc);
+    }
+
+    public static void generar(double[] resultados, int posicion, int[] valoresXi, int m) {
+        if (posicion == resultados.length) return;
+
+        int ultimo = valoresXi.length - 1;
+        long suma = (long) valoresXi[ultimo] + valoresXi[0];
+        int x = (int) Math.floorMod(suma, (long) m);
+        resultados[posicion] = x / (m - 1.0);
+
+        System.out.printf("R%d = %.6f%n", posicion + 1, resultados[posicion]);
+
+        for (int j = 0; j < ultimo; j++) {
+            valoresXi[j] = valoresXi[j + 1];
+        }
+        valoresXi[ultimo] = x;
+
+        generar(resultados, posicion + 1, valoresXi, m);
+    }
+
+    public static double sumaRi(double[] resultados, int posicion) {
+        if (posicion == resultados.length) return 0;
+        return resultados[posicion] + sumaRi(resultados, posicion + 1);
+    }
+
+    public static double calcularZ(double error) {
+        double t = Math.sqrt(-2 * Math.log(error / 200.0));
+        double numerador = 2.515517 + 0.802853 * t + 0.010328 * t * t;
+        double denominador = 1 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t;
+        return t - numerador / denominador;
+    }
+}
